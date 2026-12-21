@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kemo | عالم الذكاء الاصطناعي</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --navy: #071a35;
+  --blue: #1769ff;
+  --cyan: #25d9e8;
+  --light: #f3f7ff;
+  --text: #263750;
+}
+
+* {
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: 'Cairo', Arial, sans-serif;
+  background: var(--light);
+  color: var(--text);
+  line-height: 1.9;
+}
+
+/* Navigation */
+
+nav {
+  background: rgba(7,26,53,.97);
+  color: white;
+  padding: 14px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 4px 20px #071a3530;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: 800;
+  color: var(--cyan);
+}
+
+.nav-links {
+  display: flex;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.nav-links a {
+  color: white;
+  text-decoration: none;
+  font-size: 14px;
+  transition: .3s;
+}
+
+.nav-links a:hover {
+  color: var(--cyan);
+}
+
+/* Hero */
+
+.hero {
+  background: linear-gradient(125deg, #071a35, #104c91, #087dba);
+  color: white;
+  padding: 85px 20px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero h1 {
+  font-size: clamp(30px, 5vw, 48px);
+  margin: 10px 0;
+}
+
+.hero p {
+  color: #d7eaff;
+  max-width: 700px;
+  margin: 12px auto;
+}
+
+.hero-art {
+  width: 150px;
+  height: 150px;
+  margin: 0 auto 20px;
+  border-radius: 35px;
+  background: linear-gradient(135deg, #25d9e8, #1769ff);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 15px 45px #25d9e855;
+  font-size: 75px;
+  transform: rotate(-5deg);
+}
+
+.author {
+  display: inline-block;
+  background: #ffffff20;
+  border: 1px solid #ffffff50;
+  border-radius: 30px;
+  padding: 5px 22px;
+  margin: 15px;
+}
+
+.btn {
+  display: inline-block;
+  background: var(--cyan);
+  color: var(--navy);
+  padding: 12px 25px;
+  border-radius: 12px;
+  text-decoration: none;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  transition: .3s;
+}
+
+.btn:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px #25d9e855;
+}
+
+/* Main */
+
+.container {
+  width: min(1100px, 92%);
+  margin: 45px auto;
+}
+
+.section {
+  background: white;
+  padding: 30px;
+  border-radius: 20px;
+  margin-bottom: 28px;
+  box-shadow: 0 8px 30px #163b6510;
+  border: 1px solid #e5edfa;
+  scroll-margin-top: 90px;
+}
+
+h2 {
+  color: #1259b6;
+  font-size: 23px;
+  border-right: 5px solid var(--cyan);
+  padding-right: 15px;
+  margin-top: 0;
+}
+
+h3 {
+  color: #087dba;
+  font-size: 19px;
+}
+
+p {
+  text-align: justify;
+}
+
+ul, ol {
+  padding-right: 25px;
+}
+
+li {
+  margin-bottom: 9px;
+}
+
+/* Cards */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+  margin: 25px 0;
+}
+
+.card {
+  background: linear-gradient(145deg, #f0f7ff, #e5faff);
+  border: 1px solid #d6e9fa;
+  padding: 22px;
+  border-radius: 17px;
+  transition: .3s;
+}
+
+.card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 25px #1769ff20;
+}
+
+.card-icon {
+  font-size: 38px;
+}
+
+/* Code */
+
+.code-box {
+  background: #091a31;
+  color: #70e6dc;
+  direction: ltr;
+  text-align: left;
+  padding: 22px;
+  border-radius: 15px;
+  overflow-x: auto;
+  font-family: Consolas, monospace;
+  font-size: 14px;
+  border: 1px solid #23446b;
+}
+
+/* Diagram */
+
+.diagram-card {
+  background: #f1f7ff;
+  border-radius: 15px;
+  padding: 15px;
+  overflow-x: auto;
+  border: 1px solid #d9e8fa;
+}
+
+/* References */
+
+.references-box {
+  background: #f3f8ff;
+  padding: 20px;
+  border-radius: 15px;
+}
+
+/* Footer */
+
+footer {
+  background: var(--navy);
+  color: white;
+  text-align: center;
+  padding: 35px 15px;
+}
+
+footer span {
+  color: var(--cyan);
+}
+
+/* Responsive */
+
+@media(max-width:650px) {
+  nav {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .nav-links {
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .section {
+    padding: 20px;
+  }
+
+  .hero {
+    padding: 55px 15px;
+  }
+}
+
+.hidden-section {
+  display: none;
+}
+
+@media print {
+  nav, .hero button, .print-btn {
+    display: none;
+  }
+
+  body {
+    background: white;
+  }
+
+  .section {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <div class="logo">KEMO AI</div>
+
+  <div class="nav-links">
+    <a href="#home">الرئيسية</a>
+    <a href="#about">الذكاء الاصطناعي</a>
+    <a href="#research">البحث</a>
+    <a href="#diagram">المخطط</a>
+    <a href="#references">المراجع</a>
+  </div>
+</nav>
+
+<header class="hero" id="home">
+
+  <div class="hero-art">🤖</div>
+
+  <h1>عالم الذكاء الاصطناعي</h1>
+
+  <p>
+    اكتشف كيف تعمل الأنظمة الذكية وكيف يمكن استخدام البرمجة
+    في حل المشكلات وتحليل البيانات.
+  </p>
+
+  <div class="author">إعداد: كريم أحمد</div>
+  <br>
+
+  <a href="#about" class="btn">اكتشف المزيد ←</a>
+
+</header>
+
+<main class="container" id="research">
+
+<section class="section" id="about">
+
+  <h2>1. مفهوم الذكاء الاصطناعي</h2>
+
+  <div class="cards">
+
+    <div class="card">
+      <div class="card-icon">🧠</div>
+      <h3>التفكير والتحليل</h3>
+      <p>محاكاة بعض قدرات الإنسان في الفهم والاستنتاج.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">📊</div>
+      <h3>تحليل البيانات</h3>
+      <p>استخراج الأنماط والمعلومات من البيانات.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">💻</div>
+      <h3>البرمجة</h3>
+      <p>استخدام البرمجيات لتنفيذ المهام وحل المشكلات.</p>
+    </div>
+
+  </div>
+
+  <p>
+    الذكاء الاصطناعي (Artificial Intelligence) هو فرع من علوم الحاسب
+    يهدف إلى بناء أنظمة وبرمجيات قادرة على محاكاة جوانب من الذكاء البشري،
+    مثل الفهم، والاستنتاج، والتعرف على الأنماط، واتخاذ القرار،
+    والتعلّم من البيانات دون الحاجة إلى كتابة كل تفصيلة يدويًا.
+  </p>
+
+  <p>
+    في التطبيقات العملية، ينقسم العمل غالبًا إلى نهجين:
+    <strong>البرمجة التقليدية</strong> التي تعتمد على قواعد صريحة يكتبها المبرمج،
+    و<strong>تعلّم الآلة</strong> الذي يستخرج الأنماط من الأمثلة والبيانات.
+  </p>
+
+</section>
+
+<section class="section">
+
+  <h2>2. حل مشكلة تصنيف البريد المزعج بالبرمجة التقليدية</h2>
+
+  <p>
+    في البرمجة التقليدية، لا يتعلّم النظام معنى الإزعاج من تلقاء نفسه؛
+    بل يترجم المبرمج خبرته إلى مجموعة من القواعد الشرطية
+    (if / else)، والقوائم السوداء، والتعابير النمطية لفحص كل رسالة
+    واردة وإعطائها درجة خطورة.
+  </p>
+
+  <h3>آلية الحل خطوة بخطوة</h3>
+
+  <ol>
+    <li><strong>تنظيف النص:</strong> توحيد حروف الرسالة وإزالة الرموز الزائدة.</li>
+    <li><strong>فحص الكلمات المفتاحية:</strong> البحث عن عبارات شائعة في الرسائل المزعجة.</li>
+    <li><strong>فحص المرسل والروابط:</strong> مقارنة نطاق المرسل بالقوائم السوداء.</li>
+    <li><strong>حساب النتيجة:</strong> تصنيف الرسالة حسب درجة الإزعاج.</li>
+  </ol>
+
+  <h3>مثال تطبيقي مبسط بـ JavaScript</h3>
+
+  <div class="code-box"><pre>function classifyEmailTraditional(email) {
+  const text = `${email.subject} ${email.body}`.toLowerCase();
+
+  const spamKeywords = [
+    "اربح الآن",
+    "مجانًا",
+    "جائزة",
+    "click here",
+    "free money"
+  ];
+
+  const blockedDomains = [
+    "promo-spam.example",
+    "win-fast.example"
+  ];
+
+  let score = 0;
+
+  for (const word of spamKeywords) {
+    if (text.includes(word)) score += 2;
+  }
+
+  if (blockedDomains.includes(email.senderDomain)) {
+    score += 5;
+  }
+
+  const linksCount = (text.match(/https?:\/\//g) || []).length;
+
+  if (linksCount >= 3) score += 2;
+
+  return score >= 4
+    ? "SPAM (بريد مزعج)"
+    : "HAM (بريد سليم)";
+}</pre></div>
+
+  <h3>عيوب البرمجة التقليدية</h3>
+
+  <ul>
+    <li>سهولة الالتفاف على القواعد الثابتة.</li>
+    <li>الحاجة إلى تحديث القوائم باستمرار.</li>
+    <li>احتمال تصنيف رسائل سليمة على أنها مزعجة.</li>
+  </ul>
+
+</section>
+
+<section class="section" id="diagram">
+
+  <h2>3. مخطط خطوات النهج التقليدي ومهام المبرمج</h2>
+
+  <div class="diagram-card">
+
+    <svg viewBox="0 0 840 430"
+      width="100%" height="auto"
+      role="img"
+      aria-label="مخطط تصنيف البريد المزعج">
+
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10"
+          refX="8" refY="5" markerWidth="7"
+          markerHeight="7" orient="auto">
+          <path d="M0 1 L10 5 L0 9z" fill="#1769aa"/>
+        </marker>
+      </defs>
+
+      <text x="270" y="30" text-anchor="middle"
+        font-size="16" font-weight="bold" fill="#071a35">
+        خطوات تنفيذ النظام
+      </text>
+
+      <text x="690" y="30" text-anchor="middle"
+        font-size="16" font-weight="bold" fill="#1769aa">
+        مهام المبرمج
+      </text>
+
+      <line x1="535" y1="15" x2="535" y2="410"
+        stroke="#b9cde5" stroke-dasharray="6,6"/>
+
+      <rect x="130" y="55" width="280" height="52"
+        rx="10" fill="#dff5ff" stroke="#1769aa" stroke-width="2"/>
+
+      <text x="270" y="86" text-anchor="middle"
+        font-size="14" font-weight="bold" fill="#071a35">
+        1. استقبال وتنظيف الرسالة
+      </text>
+
+      <rect x="560" y="55" width="260" height="52"
+        rx="10" fill="#e5edfa" stroke="#718096"/>
+
+      <text x="690" y="86" text-anchor="middle"
+        font-size="13" fill="#263750">
+        تحديد الحقول وتوحيد النص
+      </text>
+
+      <line x1="270" y1="107" x2="270" y2="138"
+        stroke="#1769aa" stroke-width="2" marker-end="url(#arrow)"/>
+
+      <rect x="130" y="142" width="280" height="52"
+        rx="10" fill="#dff5ff" stroke="#1769aa" stroke-width="2"/>
+
+      <text x="270" y="173" text-anchor="middle"
+        font-size="14" font-weight="bold" fill="#071a35">
+        2. تطبيق القواعد والشروط
+      </text>
+
+      <rect x="560" y="142" width="260" height="52"
+        rx="10" fill="#e5edfa" stroke="#718096"/>
+
+      <text x="690" y="173" text-anchor="middle"
+        font-size="13" fill="#263750">
+        كتابة القواعد والكلمات المحظورة
+      </text>
+
+      <line x1="270" y1="194" x2="270" y2="225"
+        stroke="#1769aa" stroke-width="2" marker-end="url(#arrow)"/>
+
+      <rect x="130" y="229" width="280" height="52"
+        rx="10" fill="#dff5ff" stroke="#1769aa" stroke-width="2"/>
+
+      <text x="270" y="260" text-anchor="middle"
+        font-size="14" font-weight="bold" fill="#071a35">
+        3. حساب درجة الإزعاج
+      </text>
+
+      <rect x="560" y="229" width="260" height="52"
+        rx="10" fill="#e5edfa" stroke="#718096"/>
+
+      <text x="690" y="260" text-anchor="middle"
+        font-size="13" fill="#263750">
+        تحديد أوزان الشروط والحد الفاصل
+      </text>
+
+      <line x1="270" y1="281" x2="270" y2="312"
+        stroke="#1769aa" stroke-width="2" marker-end="url(#arrow)"/>
+
+      <polygon points="270,316 410,352 270,388 130,352"
+        fill="#fff2c6" stroke="#b7791f" stroke-width="2"/>
+
+      <text x="270" y="357" text-anchor="middle"
+        font-size="13" font-weight="bold" fill="#744210">
+        هل Score ≥ الحد؟
+      </text>
+
+      <rect x="560" y="326" width="260" height="52"
+        rx="10" fill="#e5edfa" stroke="#718096"/>
+
+      <text x="690" y="357" text-anchor="middle"
+        font-size="13" fill="#263750">
+        اختبار الحالات وتحديث القواعد
+      </text>
+
+      <text x="120" y="416" text-anchor="middle"
+        font-size="13" font-weight="bold" fill="#c53030">
+        نعم ← Spam
+      </text>
+
+      <text x="415" y="416" text-anchor="middle"
+        font-size="13" font-weight="bold" fill="#2f855a">
+        لا ← Inbox
+      </text>
+
+    </svg>
+
+  </div>
+
+</section>
+
+<section class="section" id="references">
+
+  <h2>4. المراجع</h2>
+
+  <div class="references-box">
+
+    <ol>
+      <li>
+        Russell, S., & Norvig, P. —
+        Artificial Intelligence: A Modern Approach.
+      </li>
+
+      <li>
+        MDN Web Docs —
+        HTML, CSS & JavaScript Reference.
+      </li>
+
+      <li>
+        هذه المراجع إرشادية عامة للمذاكرة والتوثيق الأكاديمي.
+      </li>
+    </ol>
+
+  </div>
+
+</section>
+
+<section class="section">
+
+  <h2>📌 ملاحظة</h2>
+
+  <p>
+    يمكن تطوير هذا المشروع مستقبلًا بإضافة تطبيقات عملية
+    واختبارات تفاعلية وأمثلة أخرى على استخدام الذكاء الاصطناعي.
+  </p>
+
+  <button class="btn print-btn" onclick="window.print()">
+    🖨️ طباعة البحث / PDF
+  </button>
+
+  <button class="btn" id="toggleBtn">
+    إخفاء / إظهار البحث
+  </button>
+
+</section>
+
+</main>
+
+<footer>
+  <h2 style="color:white;border:0">KEMO AI</h2>
+  <p style="text-align:center">
+    موقع تعليمي عن الذكاء الاصطناعي والبرمجة
+  </p>
+  <span>إعداد: كريم أحمد © 2026</span>
+</footer>
+
+<script>
+const toggleBtn = document.getElementById("toggleBtn");
+const researchContent = document.getElementById("research");
+
+toggleBtn.addEventListener("click", () => {
+  researchContent.classList.toggle("hidden-section");
+});
+</script>
+
+</body>
+</html>
