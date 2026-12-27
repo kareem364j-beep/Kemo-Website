@@ -788,30 +788,42 @@ menu=function(){
   menuBeforeOdd();
   app.insertAdjacentHTML("beforeend",`<button onclick="startOdd()">🕵️<br>مين الغريب؟</button>`);
 };
+let twoP=false,pNames=["",""],pScores=[0,0],turn=0;
 function startOdd(){
   stopTimers();
-  oList=shuffle([...odds]).slice(0,5);oi=0;oScore=0;
+  twoP=confirm("تلعب مع صاحبك على نفس الجهاز؟ OK = أيوه، Cancel = لوحدي");
+  if(twoP){
+    pNames[0]=prompt("اسم اللاعب الأول")||"اللاعب الأول";
+    pNames[1]=prompt("اسم اللاعب التاني")||"اللاعب التاني";
+    pScores=[0,0];turn=0;
+  }
+  oList=shuffle([...odds]).slice(0,twoP?10:5);oi=0;oScore=0;
   showOdd();
 }
 function showOdd(){
   if(oi>=oList.length){
-    app.innerHTML=`<h1>🏆 خلص الدور</h1><p>نتيجتك: ${oScore} من 5</p>
-    <button onclick="startOdd()">العب تاني</button>`+backBtn;
-    if(oScore>=4)celebrate();
+    let result=twoP
+      ? (pScores[0]==pScores[1]?"تعادل! 🤝":"🏆 كسب "+(pScores[0]>pScores[1]?pNames[0]:pNames[1]))
+        +`<p>${pNames[0]}: ${pScores[0]} - ${pNames[1]}: ${pScores[1]}</p>`
+      : `<p>نتيجتك: ${oScore} من 5</p>`;
+    app.innerHTML=`<h1>🏁 خلص الدور</h1>${result}<button onclick="startOdd()">العب تاني</button>`+backBtn;
+    if(twoP?pScores[0]!=pScores[1]:oScore>=4)celebrate();
     return;
   }
   oNames=shuffle(oList[oi].slice(0,4));
-  app.innerHTML=`<h2>${oi+1} من 5</h2><p>مين الغريب؟</p>`+
-  oNames.map((n,i)=>`<button class="option odd" onclick="answerOdd(${i})">${n}</button>`).join("")+
-  `<p id="msg"></p>`+backBtn;
+  app.innerHTML=`<h2>${oi+1} من ${oList.length}</h2>`
+    +(twoP?`<p>🎮 دور: <b>${pNames[turn]}</b> | ${pNames[0]} ${pScores[0]} - ${pScores[1]} ${pNames[1]}</p>`:"")
+    +`<p>مين الغريب؟</p>`
+    +oNames.map((n,i)=>`<button class="option odd" onclick="answerOdd(${i})">${n}</button>`).join("")
+    +`<p id="msg"></p>`+backBtn;
 }
 function answerOdd(i){
   const item=oList[oi],ok=oNames[i]===item[0];
-  if(ok)oScore++;
+  if(ok){oScore++;if(twoP)pScores[turn]++;}
   sound(ok);
-  document.getElementById("msg").textContent=(ok?"✅ صح! ":"❌ الغريب هو "+item[0]+". ")+item[4];
   document.querySelectorAll(".odd").forEach(b=>b.disabled=true);
-  nextTimer=setTimeout(()=>{oi++;showOdd();},2500);
+  document.getElementById("msg").textContent=ok?"✅ صح!":"❌ غلط، الغريب هو "+item[0];
+  nextTimer=setTimeout(()=>{oi++;if(twoP)turn=1-turn;showOdd();},1800);
 }
 menu = function() {
   stopTimers();
@@ -1082,7 +1094,99 @@ menu = function() {
     </div>
   `);
 };
-
+let tpNames=["اللاعب 1","اللاعب 2"], tpScore=[0,0];
+const soloQuestions=startQuestions;
+startQuestions=function(){
+  app.innerHTML=`<h2>⚽ تحدي الأسئلة</h2>
+  <button class="btn" onclick="soloQuestions()">👤 لوحدي</button>
+  <button class="btn" onclick="startTwo()">👥 اتنين على نفس الجهاز</button>
+  <button class="btn" onclick="menu()">⬅️ رجوع</button>`;
+};
+function startTwo(){
+  tpNames[0]=prompt("اسم اللاعب الأول:")||"اللاعب 1";
+  tpNames[1]=prompt("اسم اللاعب الثاني:")||"اللاعب 2";
+  tpScore=[0,0]; qi=0;
+  qList=[...questions].sort(()=>Math.random()-.5).slice(0,10);
+  showTwo();
+}
+function showTwo(){
+  if(qi>=qList.length){
+    let w=tpScore[0]==tpScore[1]?"🤝 تعادل!":"🏆 كسب "+(tpScore[0]>tpScore[1]?tpNames[0]:tpNames[1]);
+    app.innerHTML=`<h2>${w}</h2><p>${tpNames[0]}: ${tpScore[0]} | ${tpNames[1]}: ${tpScore[1]}</p>
+    <button class="btn" onclick="startTwo()">🔄 العب تاني</button>
+    <button class="btn" onclick="menu()">⬅️ رجوع</button>`;
+    return;
+  }
+  let q=qList[qi], turn=qi%2;
+  app.innerHTML=`<p>${tpNames[0]}: ${tpScore[0]} | ${tpNames[1]}: ${tpScore[1]}</p>
+  <h3>دور: ${tpNames[turn]}</h3><p>سؤال ${qi+1} من ${qList.length}</p><h2>${q.q}</h2>`+
+  q.o.map((o,i)=>`<button class="btn opt" onclick="answerTwo(${i})">${o}</button>`).join("");
+}
+function answerTwo(i){
+  let q=qList[qi], turn=qi%2;
+  document.querySelectorAll(".opt").forEach((b,j)=>{
+    b.disabled=true;
+    if(j==q[2]) b.style.background="green";
+    else if(j==i) b.style.background="red";
+  });
+  if(i==q.a) tpScore[turn]++;
+  app.innerHTML+=`<br><button class="btn" onclick="qi++;showTwo()">التالي ⬅️</button>`;
+}
+let roomCode="",myIdx=0,roomData=null,unsub=null;
+const chooserQuestions=startQuestions;
+startQuestions=function(){chooserQuestions();app.insertAdjacentHTML("beforeend",'<button class="btn" onclick="startOnline()">🌐 أونلاين مع صاحبك</button>');};
+function startOnline(){
+  app.innerHTML=`<h2>🌐 أونلاين</h2>
+  <button class="btn" onclick="createRoom()">➕ اعمل أوضة</button>
+  <button class="btn" onclick="joinRoom()">🔑 ادخل بكود</button>
+  <button class="btn" onclick="startQuestions()">⬅️ رجوع</button>`;
+}
+async function createRoom(){
+  let name=prompt("اسمك:")||"اللاعب 1";
+  roomCode=""+Math.floor(1000+Math.random()*9000); myIdx=0;
+  let qs=questions.map((q,i)=>i).sort(()=>Math.random()-.5).slice(0,10);
+  await fs.setDoc(fs.doc(fs.db,"rooms",roomCode),{names:[name,""],scores:[0,0],qi:0,qs:qs,picked:-1});
+  listenRoom();
+}
+async function joinRoom(){
+  let name=prompt("اسمك:")||"اللاعب 2";
+  roomCode=prompt("اكتب كود الأوضة:"); myIdx=1;
+  let ref=fs.doc(fs.db,"rooms",roomCode), snap=await fs.getDoc(ref);
+  if(!snap.exists()){alert("الكود غلط");return;}
+  let d=snap.data(); d.names[1]=name;
+  await fs.updateDoc(ref,{names:d.names});
+  listenRoom();
+}
+function listenRoom(){
+  if(unsub)unsub();
+  unsub=fs.onSnapshot(fs.doc(fs.db,"rooms",roomCode),s=>{roomData=s.data();renderOnline();});
+}
+function renderOnline(){
+  let d=roomData; if(!d)return;
+  if(!d.names[1]){app.innerHTML=`<h2>كود الأوضة: ${roomCode}</h2><p>ابعت الكود لصاحبك... مستني يدخل ⏳</p>`;return;}
+  if(d.qi>=d.qs.length){
+    let w=d.scores[0]==d.scores[1]?"🤝 تعادل!":"🏆 كسب "+(d.scores[0]>d.scores[1]?d.names[0]:d.names[1]);
+    app.innerHTML=`<h2>${w}</h2><p>${d.names[0]}: ${d.scores[0]} | ${d.names[1]}: ${d.scores[1]}</p>
+    <button class="btn" onclick="menu()">⬅️ رجوع</button>`;return;
+  }
+  let q=questions[d.qs[d.qi]], turn=d.qi%2, mine=turn==myIdx;
+  app.innerHTML=`<p>${d.names[0]}: ${d.scores[0]} | ${d.names[1]}: ${d.scores[1]}</p>
+  <h3>${mine?"دورك انت ✅":"دور "+d.names[turn]+" ⏳"}</h3>
+  <p>سؤال ${d.qi+1} من ${d.qs.length}</p><h2>${q.q}</h2>`+
+  q.o.map((o,i)=>{
+    let bg=d.picked>-1?(i==q.a?"green":i==d.picked?"red":""):"";
+    return `<button class="btn" style="background:${bg}" ${(!mine||d.picked>-1)?"disabled":""} onclick="answerOnline(${i})">${o}</button>`;
+  }).join("")+
+  (d.picked>-1?`<br><button class="btn" onclick="nextOnline()">التالي ⬅️</button>`:"");
+}
+async function answerOnline(i){
+  let d=roomData,q=questions[d.qs[d.qi]];
+  if(i==q.a)d.scores[myIdx]++;
+  await fs.updateDoc(fs.doc(fs.db,"rooms",roomCode),{scores:d.scores,picked:i});
+}
+async function nextOnline(){
+  await fs.updateDoc(fs.doc(fs.db,"rooms",roomCode),{qi:roomData.qi+1,picked:-1});
+}
 menu();
 </script>
 <script type="module">
@@ -1115,6 +1219,8 @@ menu();
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const analytics = getAnalytics(app);
+  import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+window.fs={db:getFirestore(app),doc,setDoc,getDoc,updateDoc,onSnapshot};
 </script>
 </body>
 <div class="auth-buttons">
@@ -1139,3 +1245,10 @@ menu();
 }
 </style>
 </html>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+onAuthStateChanged(getAuth(getApp()), user => {
+  if (user) document.querySelector('.auth-buttons').style.display = 'none';
+});
+</script>

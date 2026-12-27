@@ -53,5 +53,36 @@ a { color: #00d4ff; }
     <p>ليس لديك حساب؟ <a href="signup.html">إنشاء حساب</a></p>
     <a href="index.html">العودة للرئيسية</a>
 </div>
+ <script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js"; 
+   const firebaseConfig = { apiKey: "AIzaSyBsnuJogp-gb_N89b-eKF-eWErLSXHKfOg",
+    authDomain: "kareem-games.firebaseapp.com",
+    projectId: "kareem-games",
+    storageBucket: "kareem-games.firebasestorage.app",
+    messagingSenderId: "26535917553",
+    appId: "1:26535917553:web:0a43e730138405fc6ab650",
+    measurementId: "G-BHYZQP1C1C"
+  };const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const email = document.querySelector('input[type="email"]');
+const pass = document.querySelector('input[type="password"]');
+document.querySelector('form').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    await signInWithEmailAndPassword(auth, email.value, pass.value);
+    alert('تم تسجيل الدخول ✅');
+    location.href = 'games.html';
+  } catch(err) { alert(err.message); }
+};
+document.querySelector('a[href="signup.html"]').onclick = async e => {
+  e.preventDefault();
+  try {
+    await createUserWithEmailAndPassword(auth, email.value, pass.value);
+    alert('تم إنشاء الحساب ✅');
+    location.href = 'games.html';
+  } catch(err) { alert(err.message); }
+};
+</script>
 </body>
 </html>
