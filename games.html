@@ -1187,6 +1187,119 @@ async function answerOnline(i){
 async function nextOnline(){
   await fs.updateDoc(fs.doc(fs.db,"rooms",roomCode),{qi:roomData.qi+1,picked:-1});
 }
+// مين الغريب أونلاين
+const localOdd = startOdd;
+startOdd = function() {
+  recordGame("odd");
+  app.innerHTML = `<h2>🧩 مين الغريب؟</h2>
+  <button onclick="localOdd()">👤 لوحدي / اتنين على نفس الجهاز</button>
+  <button onclick="startOddOnline()">🌐 أونلاين مع صاحبك</button>
+  <button onclick="menu()">⬅️ رجوع</button>`;
+};
+
+function startOddOnline() {
+  app.innerHTML = `<h2>🌐 مين الغريب أونلاين</h2>
+  <button onclick="createOddRoom()">➕ اعمل أوضة</button>
+  <button onclick="joinOddRoom()">🔑 ادخل بكود</button>
+  <button onclick="startOdd()">⬅️ رجوع</button>`;
+}
+
+async function createOddRoom() {
+  let name = prompt("اسمك:") || "اللاعب 1";
+  roomCode = "" + Math.floor(1000 + Math.random() * 9000);
+  myIdx = 0;
+
+  let qs = odds.map((x, i) => i).sort(() => Math.random() - .5).slice(0, 10);
+ let orders = qs.map(() => [0,1,2,3].sort(() => Math.random() - .5).join(""));
+
+  await fs.setDoc(fs.doc(fs.db, "roomsOdd", roomCode), {
+    names: [name, ""], scores: [0,0], qi: 0,
+    qs: qs, orders: orders, picked: -1
+  });
+  listenOddRoom();
+}
+
+async function joinOddRoom() {
+  let name = prompt("اسمك:") || "اللاعب 2";
+  roomCode = prompt("اكتب كود الأوضة:");
+  myIdx = 1;
+
+  let ref = fs.doc(fs.db, "roomsOdd", roomCode);
+  let snap = await fs.getDoc(ref);
+  if (!snap.exists()) { alert("الكود غلط"); return; }
+
+  let d = snap.data();
+  d.names[1] = name;
+  await fs.updateDoc(ref, { names: d.names });
+  listenOddRoom();
+}
+
+function listenOddRoom() {
+  if (unsub) unsub();
+  unsub = fs.onSnapshot(fs.doc(fs.db, "roomsOdd", roomCode), s => {
+    roomData = s.data();
+    renderOddOnline();
+  });
+}
+
+function renderOddOnline() {
+  let d = roomData;
+  if (!d) return;
+
+  if (!d.names[1]) {
+    app.innerHTML = `<h2>كود الأوضة: ${roomCode}</h2>
+    <p>ابعت الكود لصاحبك... مستني يدخل ⏳</p>`;
+    return;
+  }
+
+  if (d.qi >= d.qs.length) {
+    let w = d.scores[0] == d.scores[1]
+      ? "🤝 تعادل!"
+      : "🏆 كسب " + (d.scores[0] > d.scores[1] ? d.names[0] : d.names[1]);
+
+    app.innerHTML = `<h2>${w}</h2>
+    <p>${d.names[0]}: ${d.scores[0]} | ${d.names[1]}: ${d.scores[1]}</p>
+    <button onclick="menu()">⬅️ رجوع</button>`;
+    if (d.scores[0] != d.scores[1]) celebrate();
+    return;
+  }
+  let item = odds[d.qs[d.qi]];
+  let order = d.orders[d.qi].split("").map(Number);
+  let turn = d.qi % 2;
+  let mine = turn == myIdx;
+
+  app.innerHTML = `<p>${d.names[0]}: ${d.scores[0]} | ${d.names[1]}: ${d.scores[1]}</p>
+  <h3>${mine ? "دورك انت ✅" : "دور " + d.names[turn] + " ⏳"}</h3>
+  <p>سؤال ${d.qi + 1} من ${d.qs.length}</p>
+  <h2>مين الغريب؟</h2>` +
+  order.map((nameIdx, i) => {
+    let bg = d.picked > -1
+      ? (nameIdx == 0 ? "green" : i == d.picked ? "red" : "")
+      : "";
+    return `<button style="background:${bg}"
+      ${(!mine || d.picked > -1) ? "disabled" : ""}
+      onclick="answerOddOnline(${i})">${item[nameIdx]}</button>`;
+  }).join("") +
+  (d.picked > -1
+    ? `<p>${item[4]}</p><button onclick="nextOddOnline()">التالي ⬅️</button>`
+    : "");
+}
+
+async function answerOddOnline(i) {
+  let d = roomData;
+  let correct = d.orders[d.qi][i] == 0;
+  if (correct) d.scores[myIdx]++;
+  sound(correct);
+  await fs.updateDoc(fs.doc(fs.db, "roomsOdd", roomCode), {
+    scores: d.scores, picked: i
+  });
+}
+
+async function nextOddOnline() {
+  await fs.updateDoc(fs.doc(fs.db, "roomsOdd", roomCode), {
+    qi: roomData.qi + 1, picked: -1
+  });
+}
 menu();
 </script>
 <script type="module">
